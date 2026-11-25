@@ -1,0 +1,1969 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read movies and home videos in the TV library, by title unless orderBy says otherwise. Filters intersect; empty arrays match nothing. Results come from the library without launching TV, so they omit resumePosition and longDescription; read one item for those. Cursor is the next page offset; keep the criteria and limit unchanged across pages.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor from the previous page; omit for the first page.",
+            "type": "string"
+          },
+          "filter": {
+            "additionalProperties": false,
+            "description": "Criteria to match; they intersect.",
+            "properties": {
+              "addedBefore": {
+                "description": "Added to the library before this instant; same forms as releasedFrom.",
+                "type": "string"
+              },
+              "addedFrom": {
+                "description": "Added to the library at or after this instant; same forms as releasedFrom.",
+                "type": "string"
+              },
+              "downloaded": {
+                "description": "Match videos whose media is, or is not, a file on this Mac.",
+                "type": "boolean"
+              },
+              "genres": {
+                "description": "Match any of these genres, ignoring case; [] matches nothing.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "hd": {
+                "description": "Match high-definition or standard-definition videos.",
+                "type": "boolean"
+              },
+              "kinds": {
+                "description": "Match any of these kinds; [] matches nothing.",
+                "items": {
+                  "enum": ["MOVIE", "HOME_VIDEO"],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "playStatuses": {
+                "description": "Match any of these play statuses; [] matches nothing.",
+                "items": {
+                  "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "playedBefore": {
+                "description": "Last played before this instant; same forms as releasedFrom. Never-played videos do not match.",
+                "type": "string"
+              },
+              "playedFrom": {
+                "description": "Last played at or after this instant; same forms as releasedFrom. Never-played videos do not match.",
+                "type": "string"
+              },
+              "query": {
+                "description": "Case-insensitive substring of the title, the show title, or the short description.",
+                "type": "string"
+              },
+              "releasedBefore": {
+                "description": "Released before this instant; same forms as releasedFrom.",
+                "type": "string"
+              },
+              "releasedFrom": {
+                "description": "Released at or after this instant: an RFC 3339 timestamp, or YYYY-MM-DD for that day's midnight in the host zone.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum items in the page, from 1 through 100; defaults to 50.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "orderBy": {
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "description": "Direction of the ordering.",
+                "enum": ["ASC", "DESC"],
+                "type": "string"
+              },
+              "field": {
+                "description": "The value to sort by. Missing values sort last; ties use title, then ID.",
+                "enum": [
+                  "TITLE",
+                  "RELEASE_DATE",
+                  "ADDED_DATE",
+                  "LAST_PLAYED_DATE",
+                  "DURATION",
+                  "PLAY_COUNT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": ["field"],
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "movies_search",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Movies in this page.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "addedDate": {
+                  "description": "When the video was added to the library.",
+                  "type": "string"
+                },
+                "artworkAvailable": {
+                  "description": "Whether the item has artwork.",
+                  "type": "boolean"
+                },
+                "cloud": {
+                  "description": "Whether the item is in the cloud library.",
+                  "type": "boolean"
+                },
+                "comments": {
+                  "description": "Free-form comments stored on the item.",
+                  "type": "string"
+                },
+                "contentRating": {
+                  "description": "The content rating label, such as PG-13 or TV-MA.",
+                  "type": "string"
+                },
+                "contentRatingSystem": {
+                  "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "The short description.",
+                  "type": "string"
+                },
+                "drmProtected": {
+                  "description": "Whether the media is DRM protected.",
+                  "type": "boolean"
+                },
+                "duration": {
+                  "description": "Running time in seconds.",
+                  "type": "number"
+                },
+                "fileSize": {
+                  "description": "Size of the media in bytes.",
+                  "type": "integer"
+                },
+                "genre": {
+                  "description": "The genre.",
+                  "type": "string"
+                },
+                "hd": {
+                  "description": "Whether the video is high definition.",
+                  "type": "boolean"
+                },
+                "id": {
+                  "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                  "enum": ["MOVIE", "HOME_VIDEO"],
+                  "type": "string"
+                },
+                "lastPlayedDate": {
+                  "description": "When the video was last played.",
+                  "type": "string"
+                },
+                "location": {
+                  "description": "URL of the media file, when it is on this Mac.",
+                  "type": "string"
+                },
+                "locationType": {
+                  "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                  "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                  "type": "string"
+                },
+                "modifiedDate": {
+                  "description": "When the library entry last changed.",
+                  "type": "string"
+                },
+                "playCount": {
+                  "description": "Number of times the video has been played through.",
+                  "type": "integer"
+                },
+                "playStatus": {
+                  "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                  "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                  "type": "string"
+                },
+                "purchased": {
+                  "description": "Whether the library marks the item as purchased.",
+                  "type": "boolean"
+                },
+                "rating": {
+                  "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                  "type": "integer"
+                },
+                "releaseDate": {
+                  "description": "When the video was released.",
+                  "type": "string"
+                },
+                "sortTitle": {
+                  "description": "The title TV sorts by, when it differs from the title.",
+                  "type": "string"
+                },
+                "title": {
+                  "description": "The title.",
+                  "type": "string"
+                },
+                "videoHeight": {
+                  "description": "Height in pixels, when the library knows it.",
+                  "type": "integer"
+                },
+                "videoWidth": {
+                  "description": "Width in pixels, when the library knows it.",
+                  "type": "integer"
+                },
+                "year": {
+                  "description": "The year of release.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "playStatus",
+                "playCount",
+                "hd",
+                "purchased",
+                "drmProtected",
+                "cloud",
+                "locationType",
+                "artworkAvailable"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Cursor for the next page; omitted on the last page.",
+            "type": "string"
+          },
+          "totalCount": {
+            "description": "Number of matching movies before pagination.",
+            "type": "integer"
+          }
+        },
+        "required": ["items", "totalCount"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one movie by ID; returns null when absent. Adds resumePosition and longDescription, read from TV through scripting, which launches TV when it is not running.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the movie.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "movies_get",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "movie": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "addedDate": {
+                    "description": "When the video was added to the library.",
+                    "type": "string"
+                  },
+                  "artworkAvailable": {
+                    "description": "Whether the item has artwork.",
+                    "type": "boolean"
+                  },
+                  "cloud": {
+                    "description": "Whether the item is in the cloud library.",
+                    "type": "boolean"
+                  },
+                  "comments": {
+                    "description": "Free-form comments stored on the item.",
+                    "type": "string"
+                  },
+                  "contentRating": {
+                    "description": "The content rating label, such as PG-13 or TV-MA.",
+                    "type": "string"
+                  },
+                  "contentRatingSystem": {
+                    "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "The short description.",
+                    "type": "string"
+                  },
+                  "drmProtected": {
+                    "description": "Whether the media is DRM protected.",
+                    "type": "boolean"
+                  },
+                  "duration": {
+                    "description": "Running time in seconds.",
+                    "type": "number"
+                  },
+                  "fileSize": {
+                    "description": "Size of the media in bytes.",
+                    "type": "integer"
+                  },
+                  "genre": {
+                    "description": "The genre.",
+                    "type": "string"
+                  },
+                  "hd": {
+                    "description": "Whether the video is high definition.",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                    "enum": ["MOVIE", "HOME_VIDEO"],
+                    "type": "string"
+                  },
+                  "lastPlayedDate": {
+                    "description": "When the video was last played.",
+                    "type": "string"
+                  },
+                  "location": {
+                    "description": "URL of the media file, when it is on this Mac.",
+                    "type": "string"
+                  },
+                  "locationType": {
+                    "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                    "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                    "type": "string"
+                  },
+                  "longDescription": {
+                    "description": "The long description, as TV reports it; omitted when it has none.",
+                    "type": "string"
+                  },
+                  "modifiedDate": {
+                    "description": "When the library entry last changed.",
+                    "type": "string"
+                  },
+                  "playCount": {
+                    "description": "Number of times the video has been played through.",
+                    "type": "integer"
+                  },
+                  "playStatus": {
+                    "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                    "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                    "type": "string"
+                  },
+                  "purchased": {
+                    "description": "Whether the library marks the item as purchased.",
+                    "type": "boolean"
+                  },
+                  "rating": {
+                    "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                    "type": "integer"
+                  },
+                  "releaseDate": {
+                    "description": "When the video was released.",
+                    "type": "string"
+                  },
+                  "resumePosition": {
+                    "description": "Seconds into the video where playback resumes, as TV reports it; 0 starts from the beginning.",
+                    "type": "number"
+                  },
+                  "sortTitle": {
+                    "description": "The title TV sorts by, when it differs from the title.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "The title.",
+                    "type": "string"
+                  },
+                  "videoHeight": {
+                    "description": "Height in pixels, when the library knows it.",
+                    "type": "integer"
+                  },
+                  "videoWidth": {
+                    "description": "Width in pixels, when the library knows it.",
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "The year of release.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "title",
+                  "playStatus",
+                  "playCount",
+                  "hd",
+                  "purchased",
+                  "drmProtected",
+                  "cloud",
+                  "locationType",
+                  "artworkAvailable"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The movie, or null when absent."
+          }
+        },
+        "required": ["movie"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Change a video's watch state through TV, launching TV when it is not running. Only the fields in patch change. Marking a video unwatched cannot be undone on a cloud item, because TV will not accept its play count back. An error with code WRITE_APPLIED means TV accepted the change but did not keep every value; refetch before retrying.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the movie.",
+            "type": "string"
+          },
+          "patch": {
+            "additionalProperties": false,
+            "description": "Fields to change; at least one, and none may be null.",
+            "properties": {
+              "playCount": {
+                "description": "Number of times the video has been played through. TV refuses this for items in the cloud library, with UNSUPPORTED_OPERATION and nothing changed.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rating": {
+                "description": "Rating from 0 through 100, 20 per star; 0 removes the rating.",
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resumePosition": {
+                "description": "Seconds into the video where playback should resume; 0 starts from the beginning.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "unplayed": {
+                "description": "true marks the video unwatched, which also resets its play count to 0 and clears its resume position. false removes the unwatched mark without adding a play, so a never-played video becomes PARTIALLY_PLAYED. Applied after the other fields.",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "required": ["id", "patch"],
+        "type": "object"
+      },
+      "name": "movies_update",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "movie": {
+            "additionalProperties": false,
+            "description": "The movie as TV now reports it.",
+            "properties": {
+              "addedDate": {
+                "description": "When the video was added to the library.",
+                "type": "string"
+              },
+              "artworkAvailable": {
+                "description": "Whether the item has artwork.",
+                "type": "boolean"
+              },
+              "cloud": {
+                "description": "Whether the item is in the cloud library.",
+                "type": "boolean"
+              },
+              "comments": {
+                "description": "Free-form comments stored on the item.",
+                "type": "string"
+              },
+              "contentRating": {
+                "description": "The content rating label, such as PG-13 or TV-MA.",
+                "type": "string"
+              },
+              "contentRatingSystem": {
+                "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                "type": "string"
+              },
+              "description": {
+                "description": "The short description.",
+                "type": "string"
+              },
+              "drmProtected": {
+                "description": "Whether the media is DRM protected.",
+                "type": "boolean"
+              },
+              "duration": {
+                "description": "Running time in seconds.",
+                "type": "number"
+              },
+              "fileSize": {
+                "description": "Size of the media in bytes.",
+                "type": "integer"
+              },
+              "genre": {
+                "description": "The genre.",
+                "type": "string"
+              },
+              "hd": {
+                "description": "Whether the video is high definition.",
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                "enum": ["MOVIE", "HOME_VIDEO"],
+                "type": "string"
+              },
+              "lastPlayedDate": {
+                "description": "When the video was last played.",
+                "type": "string"
+              },
+              "location": {
+                "description": "URL of the media file, when it is on this Mac.",
+                "type": "string"
+              },
+              "locationType": {
+                "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                "type": "string"
+              },
+              "longDescription": {
+                "description": "The long description, as TV reports it; omitted when it has none.",
+                "type": "string"
+              },
+              "modifiedDate": {
+                "description": "When the library entry last changed.",
+                "type": "string"
+              },
+              "playCount": {
+                "description": "Number of times the video has been played through.",
+                "type": "integer"
+              },
+              "playStatus": {
+                "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                "type": "string"
+              },
+              "purchased": {
+                "description": "Whether the library marks the item as purchased.",
+                "type": "boolean"
+              },
+              "rating": {
+                "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                "type": "integer"
+              },
+              "releaseDate": {
+                "description": "When the video was released.",
+                "type": "string"
+              },
+              "resumePosition": {
+                "description": "Seconds into the video where playback resumes, as TV reports it; 0 starts from the beginning.",
+                "type": "number"
+              },
+              "sortTitle": {
+                "description": "The title TV sorts by, when it differs from the title.",
+                "type": "string"
+              },
+              "title": {
+                "description": "The title.",
+                "type": "string"
+              },
+              "videoHeight": {
+                "description": "Height in pixels, when the library knows it.",
+                "type": "integer"
+              },
+              "videoWidth": {
+                "description": "Width in pixels, when the library knows it.",
+                "type": "integer"
+              },
+              "year": {
+                "description": "The year of release.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "playStatus",
+              "playCount",
+              "hd",
+              "purchased",
+              "drmProtected",
+              "cloud",
+              "locationType",
+              "artworkAvailable"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["movie"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read TV shows that have episodes in the TV library, by title unless orderBy says otherwise. Shows are derived from their episodes. Filters intersect. Cursor is the next page offset; keep the criteria and limit unchanged across pages.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor from the previous page; omit for the first page.",
+            "type": "string"
+          },
+          "filter": {
+            "additionalProperties": false,
+            "description": "Criteria to match; they intersect.",
+            "properties": {
+              "genres": {
+                "description": "Match shows in any of these genres, ignoring case; [] matches nothing.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "hasUnplayedEpisodes": {
+                "description": "Match shows that do, or do not, have a never-played episode.",
+                "type": "boolean"
+              },
+              "query": {
+                "description": "Case-insensitive substring of the show's title.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum items in the page, from 1 through 100; defaults to 50.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "orderBy": {
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "description": "Direction of the ordering.",
+                "enum": ["ASC", "DESC"],
+                "type": "string"
+              },
+              "field": {
+                "description": "The value to sort by. Missing values sort last; ties use title, then ID.",
+                "enum": [
+                  "TITLE",
+                  "ADDED_DATE",
+                  "LAST_PLAYED_DATE",
+                  "EPISODE_COUNT",
+                  "UNPLAYED_EPISODE_COUNT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": ["field"],
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "shows_list",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Shows in this page.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "addedDate": {
+                  "description": "When the most recently added episode was added.",
+                  "type": "string"
+                },
+                "episodeCount": {
+                  "description": "Number of the show's episodes in the library.",
+                  "type": "integer"
+                },
+                "genre": {
+                  "description": "The genre most of the show's episodes carry.",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "Identifier of the show, derived from its title because the library stores only episodes. Treat it as opaque.",
+                  "type": "string"
+                },
+                "lastPlayedDate": {
+                  "description": "When any episode of the show was last played.",
+                  "type": "string"
+                },
+                "seasons": {
+                  "description": "The show's seasons that have episodes in the library, in order.",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "episodeCount": {
+                        "description": "Number of the season's episodes in the library.",
+                        "type": "integer"
+                      },
+                      "id": {
+                        "description": "Identifier of the season. Treat it as opaque.",
+                        "type": "string"
+                      },
+                      "number": {
+                        "description": "The season number; absent for episodes without one.",
+                        "type": "integer"
+                      },
+                      "showId": {
+                        "description": "Identifier of the season's show.",
+                        "type": "string"
+                      },
+                      "unplayedEpisodeCount": {
+                        "description": "Number of those episodes that have never been played.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "showId",
+                      "episodeCount",
+                      "unplayedEpisodeCount"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "sortTitle": {
+                  "description": "The title TV sorts by, when it differs from the title.",
+                  "type": "string"
+                },
+                "title": {
+                  "description": "The show's title.",
+                  "type": "string"
+                },
+                "unplayedEpisodeCount": {
+                  "description": "Number of those episodes that have never been played.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "episodeCount",
+                "unplayedEpisodeCount",
+                "seasons"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Cursor for the next page; omitted on the last page.",
+            "type": "string"
+          },
+          "totalCount": {
+            "description": "Number of matching shows before pagination.",
+            "type": "integer"
+          }
+        },
+        "required": ["items", "totalCount"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one show by ID, with its seasons; returns null when absent.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the show.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "shows_get",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "show": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "addedDate": {
+                    "description": "When the most recently added episode was added.",
+                    "type": "string"
+                  },
+                  "episodeCount": {
+                    "description": "Number of the show's episodes in the library.",
+                    "type": "integer"
+                  },
+                  "genre": {
+                    "description": "The genre most of the show's episodes carry.",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Identifier of the show, derived from its title because the library stores only episodes. Treat it as opaque.",
+                    "type": "string"
+                  },
+                  "lastPlayedDate": {
+                    "description": "When any episode of the show was last played.",
+                    "type": "string"
+                  },
+                  "seasons": {
+                    "description": "The show's seasons that have episodes in the library, in order.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "episodeCount": {
+                          "description": "Number of the season's episodes in the library.",
+                          "type": "integer"
+                        },
+                        "id": {
+                          "description": "Identifier of the season. Treat it as opaque.",
+                          "type": "string"
+                        },
+                        "number": {
+                          "description": "The season number; absent for episodes without one.",
+                          "type": "integer"
+                        },
+                        "showId": {
+                          "description": "Identifier of the season's show.",
+                          "type": "string"
+                        },
+                        "unplayedEpisodeCount": {
+                          "description": "Number of those episodes that have never been played.",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "showId",
+                        "episodeCount",
+                        "unplayedEpisodeCount"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "sortTitle": {
+                    "description": "The title TV sorts by, when it differs from the title.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "The show's title.",
+                    "type": "string"
+                  },
+                  "unplayedEpisodeCount": {
+                    "description": "Number of those episodes that have never been played.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "episodeCount",
+                  "unplayedEpisodeCount",
+                  "seasons"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The show, or null when absent."
+          }
+        },
+        "required": ["show"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read TV episodes in the TV library, in show, season, and episode order unless orderBy says otherwise. Filters intersect; empty arrays match nothing. Results come from the library without launching TV, so they omit resumePosition and longDescription; read one item for those. Cursor is the next page offset; keep the criteria and limit unchanged across pages.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor from the previous page; omit for the first page.",
+            "type": "string"
+          },
+          "filter": {
+            "additionalProperties": false,
+            "description": "Criteria to match; they intersect.",
+            "properties": {
+              "addedBefore": {
+                "description": "Added to the library before this instant; same forms as releasedFrom.",
+                "type": "string"
+              },
+              "addedFrom": {
+                "description": "Added to the library at or after this instant; same forms as releasedFrom.",
+                "type": "string"
+              },
+              "downloaded": {
+                "description": "Match videos whose media is, or is not, a file on this Mac.",
+                "type": "boolean"
+              },
+              "genres": {
+                "description": "Match any of these genres, ignoring case; [] matches nothing.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "hd": {
+                "description": "Match high-definition or standard-definition videos.",
+                "type": "boolean"
+              },
+              "playStatuses": {
+                "description": "Match any of these play statuses; [] matches nothing.",
+                "items": {
+                  "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "playedBefore": {
+                "description": "Last played before this instant; same forms as releasedFrom. Never-played videos do not match.",
+                "type": "string"
+              },
+              "playedFrom": {
+                "description": "Last played at or after this instant; same forms as releasedFrom. Never-played videos do not match.",
+                "type": "string"
+              },
+              "query": {
+                "description": "Case-insensitive substring of the title, the show title, or the short description.",
+                "type": "string"
+              },
+              "releasedBefore": {
+                "description": "Released before this instant; same forms as releasedFrom.",
+                "type": "string"
+              },
+              "releasedFrom": {
+                "description": "Released at or after this instant: an RFC 3339 timestamp, or YYYY-MM-DD for that day's midnight in the host zone.",
+                "type": "string"
+              },
+              "seasonNumbers": {
+                "description": "Match episodes in any of these seasons; 0 matches episodes without a season number.",
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "showIds": {
+                "description": "Match episodes of any of these shows; [] matches nothing.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum items in the page, from 1 through 100; defaults to 50.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "orderBy": {
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "description": "Direction of the ordering.",
+                "enum": ["ASC", "DESC"],
+                "type": "string"
+              },
+              "field": {
+                "description": "The value to sort by. Missing values sort last; ties use title, then ID.",
+                "enum": [
+                  "EPISODE_ORDER",
+                  "TITLE",
+                  "RELEASE_DATE",
+                  "ADDED_DATE",
+                  "LAST_PLAYED_DATE",
+                  "DURATION",
+                  "PLAY_COUNT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": ["field"],
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "episodes_search",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "Episodes in this page.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "addedDate": {
+                  "description": "When the video was added to the library.",
+                  "type": "string"
+                },
+                "artworkAvailable": {
+                  "description": "Whether the item has artwork.",
+                  "type": "boolean"
+                },
+                "cloud": {
+                  "description": "Whether the item is in the cloud library.",
+                  "type": "boolean"
+                },
+                "comments": {
+                  "description": "Free-form comments stored on the item.",
+                  "type": "string"
+                },
+                "contentRating": {
+                  "description": "The content rating label, such as PG-13 or TV-MA.",
+                  "type": "string"
+                },
+                "contentRatingSystem": {
+                  "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "The short description.",
+                  "type": "string"
+                },
+                "drmProtected": {
+                  "description": "Whether the media is DRM protected.",
+                  "type": "boolean"
+                },
+                "duration": {
+                  "description": "Running time in seconds.",
+                  "type": "number"
+                },
+                "episodeId": {
+                  "description": "The episode identifier the store assigns, such as a production code.",
+                  "type": "string"
+                },
+                "episodeNumber": {
+                  "description": "The episode's position within its season.",
+                  "type": "integer"
+                },
+                "fileSize": {
+                  "description": "Size of the media in bytes.",
+                  "type": "integer"
+                },
+                "genre": {
+                  "description": "The genre.",
+                  "type": "string"
+                },
+                "hd": {
+                  "description": "Whether the video is high definition.",
+                  "type": "boolean"
+                },
+                "id": {
+                  "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                  "enum": ["EPISODE"],
+                  "type": "string"
+                },
+                "lastPlayedDate": {
+                  "description": "When the video was last played.",
+                  "type": "string"
+                },
+                "location": {
+                  "description": "URL of the media file, when it is on this Mac.",
+                  "type": "string"
+                },
+                "locationType": {
+                  "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                  "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                  "type": "string"
+                },
+                "modifiedDate": {
+                  "description": "When the library entry last changed.",
+                  "type": "string"
+                },
+                "playCount": {
+                  "description": "Number of times the video has been played through.",
+                  "type": "integer"
+                },
+                "playStatus": {
+                  "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                  "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                  "type": "string"
+                },
+                "purchased": {
+                  "description": "Whether the library marks the item as purchased.",
+                  "type": "boolean"
+                },
+                "rating": {
+                  "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                  "type": "integer"
+                },
+                "releaseDate": {
+                  "description": "When the video was released.",
+                  "type": "string"
+                },
+                "seasonNumber": {
+                  "description": "The season number; absent when the episode has none.",
+                  "type": "integer"
+                },
+                "showId": {
+                  "description": "Identifier of the episode's show.",
+                  "type": "string"
+                },
+                "showTitle": {
+                  "description": "The title of the episode's show.",
+                  "type": "string"
+                },
+                "sortTitle": {
+                  "description": "The title TV sorts by, when it differs from the title.",
+                  "type": "string"
+                },
+                "title": {
+                  "description": "The title.",
+                  "type": "string"
+                },
+                "videoHeight": {
+                  "description": "Height in pixels, when the library knows it.",
+                  "type": "integer"
+                },
+                "videoWidth": {
+                  "description": "Width in pixels, when the library knows it.",
+                  "type": "integer"
+                },
+                "year": {
+                  "description": "The year of release.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "playStatus",
+                "playCount",
+                "hd",
+                "purchased",
+                "drmProtected",
+                "cloud",
+                "locationType",
+                "artworkAvailable"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Cursor for the next page; omitted on the last page.",
+            "type": "string"
+          },
+          "totalCount": {
+            "description": "Number of matching episodes before pagination.",
+            "type": "integer"
+          }
+        },
+        "required": ["items", "totalCount"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one episode by ID; returns null when absent. Adds resumePosition and longDescription, read from TV through scripting, which launches TV when it is not running.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the episode.",
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "type": "object"
+      },
+      "name": "episodes_get",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "episode": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "addedDate": {
+                    "description": "When the video was added to the library.",
+                    "type": "string"
+                  },
+                  "artworkAvailable": {
+                    "description": "Whether the item has artwork.",
+                    "type": "boolean"
+                  },
+                  "cloud": {
+                    "description": "Whether the item is in the cloud library.",
+                    "type": "boolean"
+                  },
+                  "comments": {
+                    "description": "Free-form comments stored on the item.",
+                    "type": "string"
+                  },
+                  "contentRating": {
+                    "description": "The content rating label, such as PG-13 or TV-MA.",
+                    "type": "string"
+                  },
+                  "contentRatingSystem": {
+                    "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "The short description.",
+                    "type": "string"
+                  },
+                  "drmProtected": {
+                    "description": "Whether the media is DRM protected.",
+                    "type": "boolean"
+                  },
+                  "duration": {
+                    "description": "Running time in seconds.",
+                    "type": "number"
+                  },
+                  "episodeId": {
+                    "description": "The episode identifier the store assigns, such as a production code.",
+                    "type": "string"
+                  },
+                  "episodeNumber": {
+                    "description": "The episode's position within its season.",
+                    "type": "integer"
+                  },
+                  "fileSize": {
+                    "description": "Size of the media in bytes.",
+                    "type": "integer"
+                  },
+                  "genre": {
+                    "description": "The genre.",
+                    "type": "string"
+                  },
+                  "hd": {
+                    "description": "Whether the video is high definition.",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                    "enum": ["EPISODE"],
+                    "type": "string"
+                  },
+                  "lastPlayedDate": {
+                    "description": "When the video was last played.",
+                    "type": "string"
+                  },
+                  "location": {
+                    "description": "URL of the media file, when it is on this Mac.",
+                    "type": "string"
+                  },
+                  "locationType": {
+                    "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                    "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                    "type": "string"
+                  },
+                  "longDescription": {
+                    "description": "The long description, as TV reports it; omitted when it has none.",
+                    "type": "string"
+                  },
+                  "modifiedDate": {
+                    "description": "When the library entry last changed.",
+                    "type": "string"
+                  },
+                  "playCount": {
+                    "description": "Number of times the video has been played through.",
+                    "type": "integer"
+                  },
+                  "playStatus": {
+                    "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                    "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                    "type": "string"
+                  },
+                  "purchased": {
+                    "description": "Whether the library marks the item as purchased.",
+                    "type": "boolean"
+                  },
+                  "rating": {
+                    "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                    "type": "integer"
+                  },
+                  "releaseDate": {
+                    "description": "When the video was released.",
+                    "type": "string"
+                  },
+                  "resumePosition": {
+                    "description": "Seconds into the video where playback resumes, as TV reports it; 0 starts from the beginning.",
+                    "type": "number"
+                  },
+                  "seasonNumber": {
+                    "description": "The season number; absent when the episode has none.",
+                    "type": "integer"
+                  },
+                  "showId": {
+                    "description": "Identifier of the episode's show.",
+                    "type": "string"
+                  },
+                  "showTitle": {
+                    "description": "The title of the episode's show.",
+                    "type": "string"
+                  },
+                  "sortTitle": {
+                    "description": "The title TV sorts by, when it differs from the title.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "The title.",
+                    "type": "string"
+                  },
+                  "videoHeight": {
+                    "description": "Height in pixels, when the library knows it.",
+                    "type": "integer"
+                  },
+                  "videoWidth": {
+                    "description": "Width in pixels, when the library knows it.",
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "The year of release.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "title",
+                  "playStatus",
+                  "playCount",
+                  "hd",
+                  "purchased",
+                  "drmProtected",
+                  "cloud",
+                  "locationType",
+                  "artworkAvailable"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The episode, or null when absent."
+          }
+        },
+        "required": ["episode"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Change a video's watch state through TV, launching TV when it is not running. Only the fields in patch change. Marking a video unwatched cannot be undone on a cloud item, because TV will not accept its play count back. An error with code WRITE_APPLIED means TV accepted the change but did not keep every value; refetch before retrying.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Unique identifier of the episode.",
+            "type": "string"
+          },
+          "patch": {
+            "additionalProperties": false,
+            "description": "Fields to change; at least one, and none may be null.",
+            "properties": {
+              "playCount": {
+                "description": "Number of times the video has been played through. TV refuses this for items in the cloud library, with UNSUPPORTED_OPERATION and nothing changed.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rating": {
+                "description": "Rating from 0 through 100, 20 per star; 0 removes the rating.",
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resumePosition": {
+                "description": "Seconds into the video where playback should resume; 0 starts from the beginning.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "unplayed": {
+                "description": "true marks the video unwatched, which also resets its play count to 0 and clears its resume position. false removes the unwatched mark without adding a play, so a never-played video becomes PARTIALLY_PLAYED. Applied after the other fields.",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "required": ["id", "patch"],
+        "type": "object"
+      },
+      "name": "episodes_update",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "episode": {
+            "additionalProperties": false,
+            "description": "The episode as TV now reports it.",
+            "properties": {
+              "addedDate": {
+                "description": "When the video was added to the library.",
+                "type": "string"
+              },
+              "artworkAvailable": {
+                "description": "Whether the item has artwork.",
+                "type": "boolean"
+              },
+              "cloud": {
+                "description": "Whether the item is in the cloud library.",
+                "type": "boolean"
+              },
+              "comments": {
+                "description": "Free-form comments stored on the item.",
+                "type": "string"
+              },
+              "contentRating": {
+                "description": "The content rating label, such as PG-13 or TV-MA.",
+                "type": "string"
+              },
+              "contentRatingSystem": {
+                "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                "type": "string"
+              },
+              "description": {
+                "description": "The short description.",
+                "type": "string"
+              },
+              "drmProtected": {
+                "description": "Whether the media is DRM protected.",
+                "type": "boolean"
+              },
+              "duration": {
+                "description": "Running time in seconds.",
+                "type": "number"
+              },
+              "episodeId": {
+                "description": "The episode identifier the store assigns, such as a production code.",
+                "type": "string"
+              },
+              "episodeNumber": {
+                "description": "The episode's position within its season.",
+                "type": "integer"
+              },
+              "fileSize": {
+                "description": "Size of the media in bytes.",
+                "type": "integer"
+              },
+              "genre": {
+                "description": "The genre.",
+                "type": "string"
+              },
+              "hd": {
+                "description": "Whether the video is high definition.",
+                "type": "boolean"
+              },
+              "id": {
+                "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                "enum": ["EPISODE"],
+                "type": "string"
+              },
+              "lastPlayedDate": {
+                "description": "When the video was last played.",
+                "type": "string"
+              },
+              "location": {
+                "description": "URL of the media file, when it is on this Mac.",
+                "type": "string"
+              },
+              "locationType": {
+                "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                "type": "string"
+              },
+              "longDescription": {
+                "description": "The long description, as TV reports it; omitted when it has none.",
+                "type": "string"
+              },
+              "modifiedDate": {
+                "description": "When the library entry last changed.",
+                "type": "string"
+              },
+              "playCount": {
+                "description": "Number of times the video has been played through.",
+                "type": "integer"
+              },
+              "playStatus": {
+                "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                "type": "string"
+              },
+              "purchased": {
+                "description": "Whether the library marks the item as purchased.",
+                "type": "boolean"
+              },
+              "rating": {
+                "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                "type": "integer"
+              },
+              "releaseDate": {
+                "description": "When the video was released.",
+                "type": "string"
+              },
+              "resumePosition": {
+                "description": "Seconds into the video where playback resumes, as TV reports it; 0 starts from the beginning.",
+                "type": "number"
+              },
+              "seasonNumber": {
+                "description": "The season number; absent when the episode has none.",
+                "type": "integer"
+              },
+              "showId": {
+                "description": "Identifier of the episode's show.",
+                "type": "string"
+              },
+              "showTitle": {
+                "description": "The title of the episode's show.",
+                "type": "string"
+              },
+              "sortTitle": {
+                "description": "The title TV sorts by, when it differs from the title.",
+                "type": "string"
+              },
+              "title": {
+                "description": "The title.",
+                "type": "string"
+              },
+              "videoHeight": {
+                "description": "Height in pixels, when the library knows it.",
+                "type": "integer"
+              },
+              "videoWidth": {
+                "description": "Width in pixels, when the library knows it.",
+                "type": "integer"
+              },
+              "year": {
+                "description": "The year of release.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "playStatus",
+              "playCount",
+              "hd",
+              "purchased",
+              "drmProtected",
+              "cloud",
+              "locationType",
+              "artworkAvailable"
+            ],
+            "type": "object"
+          }
+        },
+        "required": ["episode"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Count the movies, episodes, and shows in the TV library by play status, with total running time.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "library_summary",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "episodes": {
+            "additionalProperties": false,
+            "description": "Counts for TV episodes.",
+            "properties": {
+              "durationSeconds": {
+                "description": "Total running time in seconds.",
+                "type": "number"
+              },
+              "partiallyPlayed": {
+                "description": "Number started but not played through.",
+                "type": "integer"
+              },
+              "played": {
+                "description": "Number played through.",
+                "type": "integer"
+              },
+              "total": {
+                "description": "Number of videos.",
+                "type": "integer"
+              },
+              "unplayed": {
+                "description": "Number never played.",
+                "type": "integer"
+              },
+              "unplayedDurationSeconds": {
+                "description": "Total running time of the never-played videos, in seconds.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "total",
+              "unplayed",
+              "partiallyPlayed",
+              "played",
+              "durationSeconds",
+              "unplayedDurationSeconds"
+            ],
+            "type": "object"
+          },
+          "movies": {
+            "additionalProperties": false,
+            "description": "Counts for movies and home videos.",
+            "properties": {
+              "durationSeconds": {
+                "description": "Total running time in seconds.",
+                "type": "number"
+              },
+              "partiallyPlayed": {
+                "description": "Number started but not played through.",
+                "type": "integer"
+              },
+              "played": {
+                "description": "Number played through.",
+                "type": "integer"
+              },
+              "total": {
+                "description": "Number of videos.",
+                "type": "integer"
+              },
+              "unplayed": {
+                "description": "Number never played.",
+                "type": "integer"
+              },
+              "unplayedDurationSeconds": {
+                "description": "Total running time of the never-played videos, in seconds.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "total",
+              "unplayed",
+              "partiallyPlayed",
+              "played",
+              "durationSeconds",
+              "unplayedDurationSeconds"
+            ],
+            "type": "object"
+          },
+          "shows": {
+            "description": "Number of TV shows with at least one episode in the library.",
+            "type": "integer"
+          }
+        },
+        "required": ["movies", "episodes", "shows"],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "What TV is playing. When TV is not running this answers STOPPED without launching it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "playback_get",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "appRunning": {
+            "description": "Whether TV is running.",
+            "type": "boolean"
+          },
+          "position": {
+            "description": "Seconds into the current video; absent when nothing is loaded.",
+            "type": "number"
+          },
+          "state": {
+            "description": "The player's state.",
+            "enum": [
+              "STOPPED",
+              "PLAYING",
+              "PAUSED",
+              "FAST_FORWARDING",
+              "REWINDING"
+            ],
+            "type": "string"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "addedDate": {
+                    "description": "When the video was added to the library.",
+                    "type": "string"
+                  },
+                  "artworkAvailable": {
+                    "description": "Whether the item has artwork.",
+                    "type": "boolean"
+                  },
+                  "cloud": {
+                    "description": "Whether the item is in the cloud library.",
+                    "type": "boolean"
+                  },
+                  "comments": {
+                    "description": "Free-form comments stored on the item.",
+                    "type": "string"
+                  },
+                  "contentRating": {
+                    "description": "The content rating label, such as PG-13 or TV-MA.",
+                    "type": "string"
+                  },
+                  "contentRatingSystem": {
+                    "description": "The rating system the label belongs to, such as mpaa or us-tv.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "The short description.",
+                    "type": "string"
+                  },
+                  "drmProtected": {
+                    "description": "Whether the media is DRM protected.",
+                    "type": "boolean"
+                  },
+                  "duration": {
+                    "description": "Running time in seconds.",
+                    "type": "number"
+                  },
+                  "episodeId": {
+                    "description": "The episode identifier the store assigns, such as a production code.",
+                    "type": "string"
+                  },
+                  "episodeNumber": {
+                    "description": "The episode's position within its season.",
+                    "type": "integer"
+                  },
+                  "fileSize": {
+                    "description": "Size of the media in bytes.",
+                    "type": "integer"
+                  },
+                  "genre": {
+                    "description": "The genre.",
+                    "type": "string"
+                  },
+                  "hd": {
+                    "description": "Whether the video is high definition.",
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "description": "The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "MOVIE, HOME_VIDEO, or EPISODE.",
+                    "enum": ["MOVIE", "HOME_VIDEO", "EPISODE"],
+                    "type": "string"
+                  },
+                  "lastPlayedDate": {
+                    "description": "When the video was last played.",
+                    "type": "string"
+                  },
+                  "location": {
+                    "description": "URL of the media file, when it is on this Mac.",
+                    "type": "string"
+                  },
+                  "locationType": {
+                    "description": "Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.",
+                    "enum": ["FILE", "URL", "REMOTE", "UNKNOWN"],
+                    "type": "string"
+                  },
+                  "modifiedDate": {
+                    "description": "When the library entry last changed.",
+                    "type": "string"
+                  },
+                  "playCount": {
+                    "description": "Number of times the video has been played through.",
+                    "type": "integer"
+                  },
+                  "playStatus": {
+                    "description": "UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.",
+                    "enum": ["UNPLAYED", "PARTIALLY_PLAYED", "PLAYED"],
+                    "type": "string"
+                  },
+                  "purchased": {
+                    "description": "Whether the library marks the item as purchased.",
+                    "type": "boolean"
+                  },
+                  "rating": {
+                    "description": "The user's rating from 1 through 100, 20 per star; absent when unrated.",
+                    "type": "integer"
+                  },
+                  "releaseDate": {
+                    "description": "When the video was released.",
+                    "type": "string"
+                  },
+                  "seasonNumber": {
+                    "description": "The season number; absent when the episode has none.",
+                    "type": "integer"
+                  },
+                  "showId": {
+                    "description": "Identifier of the episode's show.",
+                    "type": "string"
+                  },
+                  "showTitle": {
+                    "description": "The title of the episode's show.",
+                    "type": "string"
+                  },
+                  "sortTitle": {
+                    "description": "The title TV sorts by, when it differs from the title.",
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "The title.",
+                    "type": "string"
+                  },
+                  "videoHeight": {
+                    "description": "Height in pixels, when the library knows it.",
+                    "type": "integer"
+                  },
+                  "videoWidth": {
+                    "description": "Width in pixels, when the library knows it.",
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "The year of release.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "title",
+                  "playStatus",
+                  "playCount",
+                  "hd",
+                  "purchased",
+                  "drmProtected",
+                  "cloud",
+                  "locationType",
+                  "artworkAvailable"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The library video being played; absent when stopped or when TV is playing something outside the library."
+          }
+        },
+        "required": ["appRunning", "state", "video"],
+        "type": "object"
+      }
+    }
+  ]
+}

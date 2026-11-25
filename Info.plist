@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.github.josh.apple-tv-server</string>
+  <key>CFBundleName</key><string>apple-tv-server</string>
+  <key>NSAppleMusicUsageDescription</key>
+  <string>Read movies and TV shows in the TV library for the local HTTP service.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Read resume positions and playback state from TV, and change watched state when requested.</string>
+</dict></plist>

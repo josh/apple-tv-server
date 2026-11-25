@@ -1,0 +1,77 @@
+# Synthetic exposition example; values are illustrative.
+# HELP process_start_time_seconds Start time of the process since the Unix epoch; a change is a restart.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1795570000
+# HELP tv_http_requests_total HTTP requests answered, by route and status code.
+# TYPE tv_http_requests_total counter
+tv_http_requests_total{route="/graphql",code="200"} 12
+tv_http_requests_total{route="/mcp",code="200"} 7
+tv_http_requests_total{route="/metrics",code="200"} 30
+tv_http_requests_total{route="other",code="404"} 1
+# HELP tv_main_actor_heartbeat_age_seconds Seconds since the main actor last ran a watchdog heartbeat; the process exits past 120.
+# TYPE tv_main_actor_heartbeat_age_seconds gauge
+tv_main_actor_heartbeat_age_seconds 4.5
+# HELP tv_library_up 1 when the last background library read succeeded and its gauges follow; 0 also while access to the media library is missing.
+# TYPE tv_library_up gauge
+tv_library_up 1
+# HELP tv_library_access_pending 1 while the media library has kept an open waiting, as it does while macOS shows its Media & Apple Music prompt; /graphql and /mcp answer NOT_AUTHORIZED meanwhile.
+# TYPE tv_library_access_pending gauge
+tv_library_access_pending 0
+# HELP tv_observation_timestamp_seconds When the library gauges were read, since the Unix epoch.
+# TYPE tv_observation_timestamp_seconds gauge
+tv_observation_timestamp_seconds 1795570800
+# HELP tv_movies Movies and home videos in the library, by kind, play status, and location.
+# TYPE tv_movies gauge
+tv_movies{kind="movie",play_status="unplayed",location="local"} 0
+tv_movies{kind="movie",play_status="unplayed",location="cloud"} 10
+tv_movies{kind="movie",play_status="partially_played",location="local"} 0
+tv_movies{kind="movie",play_status="partially_played",location="cloud"} 2
+tv_movies{kind="movie",play_status="played",location="local"} 0
+tv_movies{kind="movie",play_status="played",location="cloud"} 40
+tv_movies{kind="home_video",play_status="unplayed",location="local"} 0
+tv_movies{kind="home_video",play_status="unplayed",location="cloud"} 0
+tv_movies{kind="home_video",play_status="partially_played",location="local"} 0
+tv_movies{kind="home_video",play_status="partially_played",location="cloud"} 0
+tv_movies{kind="home_video",play_status="played",location="local"} 0
+tv_movies{kind="home_video",play_status="played",location="cloud"} 0
+# HELP tv_episodes TV episodes in the library, by play status and location.
+# TYPE tv_episodes gauge
+tv_episodes{play_status="unplayed",location="local"} 0
+tv_episodes{play_status="unplayed",location="cloud"} 2
+tv_episodes{play_status="partially_played",location="local"} 0
+tv_episodes{play_status="partially_played",location="cloud"} 0
+tv_episodes{play_status="played",location="local"} 0
+tv_episodes{play_status="played",location="cloud"} 10
+# HELP tv_movies_duration_seconds Total running time of movies and home videos, by play status.
+# TYPE tv_movies_duration_seconds gauge
+tv_movies_duration_seconds{play_status="unplayed"} 72000
+tv_movies_duration_seconds{play_status="partially_played"} 14400
+tv_movies_duration_seconds{play_status="played"} 288000
+# HELP tv_episodes_duration_seconds Total running time of TV episodes, by play status.
+# TYPE tv_episodes_duration_seconds gauge
+tv_episodes_duration_seconds{play_status="unplayed"} 5400
+tv_episodes_duration_seconds{play_status="partially_played"} 1080
+tv_episodes_duration_seconds{play_status="played"} 21600
+# HELP tv_library_bytes Total media size the library reports, by kind and location.
+# TYPE tv_library_bytes gauge
+tv_library_bytes{kind="movie",location="local"} 0
+tv_library_bytes{kind="movie",location="cloud"} 160000000000
+tv_library_bytes{kind="home_video",location="local"} 0
+tv_library_bytes{kind="home_video",location="cloud"} 0
+tv_library_bytes{kind="episode",location="local"} 0
+tv_library_bytes{kind="episode",location="cloud"} 160000000000
+# HELP tv_shows TV shows with at least one episode in the library.
+# TYPE tv_shows gauge
+tv_shows 2
+# HELP tv_show_info One series per show, carrying its title; the value is always 1.
+# TYPE tv_show_info gauge
+tv_show_info{show_id="1f0c2d3e4a5b6c7d",title="Example Show"} 1
+tv_show_info{show_id="8e9fa0b1c2d3e4f5",title="Another Show"} 1
+# HELP tv_show_episodes Episodes of each show in the library, by play status.
+# TYPE tv_show_episodes gauge
+tv_show_episodes{show_id="1f0c2d3e4a5b6c7d",play_status="unplayed"} 2
+tv_show_episodes{show_id="1f0c2d3e4a5b6c7d",play_status="partially_played"} 0
+tv_show_episodes{show_id="1f0c2d3e4a5b6c7d",play_status="played"} 6
+tv_show_episodes{show_id="8e9fa0b1c2d3e4f5",play_status="unplayed"} 0
+tv_show_episodes{show_id="8e9fa0b1c2d3e4f5",play_status="partially_played"} 0
+tv_show_episodes{show_id="8e9fa0b1c2d3e4f5",play_status="played"} 4

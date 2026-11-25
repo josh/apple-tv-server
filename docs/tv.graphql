@@ -1,0 +1,1032 @@
+union Video = Movie | Episode
+
+"""
+A movie or home video in the TV library.
+"""
+type Movie {
+  """
+  The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.
+  """
+  id: ID!
+
+  """
+  The title.
+  """
+  title: String!
+
+  """
+  The title TV sorts by, when it differs from the title.
+  """
+  sortTitle: String
+
+  """
+  The genre.
+  """
+  genre: String
+
+  """
+  The year of release.
+  """
+  year: Int
+
+  """
+  When the video was released.
+  """
+  releaseDate: DateTime
+
+  """
+  When the video was added to the library.
+  """
+  addedDate: DateTime
+
+  """
+  When the library entry last changed.
+  """
+  modifiedDate: DateTime
+
+  """
+  Running time in seconds.
+  """
+  duration: Float
+
+  """
+  The short description.
+  """
+  description: String
+
+  """
+  The long description. Read from TV through scripting, which launches TV when it is not running.
+  """
+  longDescription: String
+
+  """
+  Free-form comments stored on the item.
+  """
+  comments: String
+
+  """
+  The content rating label, such as PG-13 or TV-MA.
+  """
+  contentRating: String
+
+  """
+  The rating system the label belongs to, such as mpaa or us-tv.
+  """
+  contentRatingSystem: String
+
+  """
+  The user's rating from 1 through 100, 20 per star; absent when unrated.
+  """
+  rating: Int
+
+  """
+  UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.
+  """
+  playStatus: PlayStatus!
+
+  """
+  Number of times the video has been played through.
+  """
+  playCount: Int!
+
+  """
+  When the video was last played.
+  """
+  lastPlayedDate: DateTime
+
+  """
+  Seconds into the video where playback resumes; 0 when it starts from the beginning. Read from TV through scripting, which launches TV when it is not running.
+  """
+  resumePosition: Float
+
+  """
+  Whether the video is high definition.
+  """
+  hd: Boolean!
+
+  """
+  Width in pixels, when the library knows it.
+  """
+  videoWidth: Int
+
+  """
+  Height in pixels, when the library knows it.
+  """
+  videoHeight: Int
+
+  """
+  Whether the library marks the item as purchased.
+  """
+  purchased: Boolean!
+
+  """
+  Whether the media is DRM protected.
+  """
+  drmProtected: Boolean!
+
+  """
+  Whether the item is in the cloud library.
+  """
+  cloud: Boolean!
+
+  """
+  Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.
+  """
+  locationType: LocationType!
+
+  """
+  URL of the media file, when it is on this Mac.
+  """
+  location: String
+
+  """
+  Size of the media in bytes.
+  """
+  fileSize: Float
+
+  """
+  Whether the item has artwork.
+  """
+  artworkAvailable: Boolean!
+
+  """
+  MOVIE, or HOME_VIDEO for a movie that did not come from the store.
+  """
+  kind: MovieKind!
+}
+
+"""
+RFC 3339 timestamp with an explicit offset, serialized in UTC.
+"""
+scalar DateTime
+
+enum PlayStatus {
+  """
+  Never played.
+  """
+  UNPLAYED
+
+  """
+  Started but not played through.
+  """
+  PARTIALLY_PLAYED
+
+  """
+  Played through at least once.
+  """
+  PLAYED
+}
+
+enum LocationType {
+  """
+  A file on this Mac.
+  """
+  FILE
+
+  """
+  A URL.
+  """
+  URL
+
+  """
+  In the cloud library.
+  """
+  REMOTE
+
+  """
+  The library does not say.
+  """
+  UNKNOWN
+}
+
+enum MovieKind {
+  """
+  A movie.
+  """
+  MOVIE
+
+  """
+  A movie that did not come from the store.
+  """
+  HOME_VIDEO
+}
+
+"""
+A TV episode in the TV library.
+"""
+type Episode {
+  """
+  The item's persistent ID in the TV library: 16 hexadecimal digits that do not change over time.
+  """
+  id: ID!
+
+  """
+  The title.
+  """
+  title: String!
+
+  """
+  The title TV sorts by, when it differs from the title.
+  """
+  sortTitle: String
+
+  """
+  The genre.
+  """
+  genre: String
+
+  """
+  The year of release.
+  """
+  year: Int
+
+  """
+  When the video was released.
+  """
+  releaseDate: DateTime
+
+  """
+  When the video was added to the library.
+  """
+  addedDate: DateTime
+
+  """
+  When the library entry last changed.
+  """
+  modifiedDate: DateTime
+
+  """
+  Running time in seconds.
+  """
+  duration: Float
+
+  """
+  The short description.
+  """
+  description: String
+
+  """
+  The long description. Read from TV through scripting, which launches TV when it is not running.
+  """
+  longDescription: String
+
+  """
+  Free-form comments stored on the item.
+  """
+  comments: String
+
+  """
+  The content rating label, such as PG-13 or TV-MA.
+  """
+  contentRating: String
+
+  """
+  The rating system the label belongs to, such as mpaa or us-tv.
+  """
+  contentRatingSystem: String
+
+  """
+  The user's rating from 1 through 100, 20 per star; absent when unrated.
+  """
+  rating: Int
+
+  """
+  UNPLAYED when never played, PARTIALLY_PLAYED when started but not played through, otherwise PLAYED.
+  """
+  playStatus: PlayStatus!
+
+  """
+  Number of times the video has been played through.
+  """
+  playCount: Int!
+
+  """
+  When the video was last played.
+  """
+  lastPlayedDate: DateTime
+
+  """
+  Seconds into the video where playback resumes; 0 when it starts from the beginning. Read from TV through scripting, which launches TV when it is not running.
+  """
+  resumePosition: Float
+
+  """
+  Whether the video is high definition.
+  """
+  hd: Boolean!
+
+  """
+  Width in pixels, when the library knows it.
+  """
+  videoWidth: Int
+
+  """
+  Height in pixels, when the library knows it.
+  """
+  videoHeight: Int
+
+  """
+  Whether the library marks the item as purchased.
+  """
+  purchased: Boolean!
+
+  """
+  Whether the media is DRM protected.
+  """
+  drmProtected: Boolean!
+
+  """
+  Whether the item is in the cloud library.
+  """
+  cloud: Boolean!
+
+  """
+  Where the media is: FILE on this Mac, URL, REMOTE in the cloud, or UNKNOWN.
+  """
+  locationType: LocationType!
+
+  """
+  URL of the media file, when it is on this Mac.
+  """
+  location: String
+
+  """
+  Size of the media in bytes.
+  """
+  fileSize: Float
+
+  """
+  Whether the item has artwork.
+  """
+  artworkAvailable: Boolean!
+
+  """
+  The title of the episode's show.
+  """
+  showTitle: String
+
+  """
+  The season number; absent when the episode has none.
+  """
+  seasonNumber: Int
+
+  """
+  The episode's position within its season.
+  """
+  episodeNumber: Int
+
+  """
+  The episode identifier the store assigns, such as a production code.
+  """
+  episodeId: String
+
+  """
+  The episode's show.
+  """
+  show: Show
+}
+
+"""
+A TV show, derived from its episodes in the library.
+"""
+type Show {
+  """
+  Identifier of the show, derived from its title because the library stores only episodes. Treat it as opaque.
+  """
+  id: ID!
+
+  """
+  The show's title.
+  """
+  title: String!
+
+  """
+  The title TV sorts by, when it differs from the title.
+  """
+  sortTitle: String
+
+  """
+  The genre most of the show's episodes carry.
+  """
+  genre: String
+
+  """
+  Number of the show's episodes in the library.
+  """
+  episodeCount: Int!
+
+  """
+  Number of those episodes that have never been played.
+  """
+  unplayedEpisodeCount: Int!
+
+  """
+  When the most recently added episode was added.
+  """
+  addedDate: DateTime
+
+  """
+  When any episode of the show was last played.
+  """
+  lastPlayedDate: DateTime
+
+  """
+  The show's seasons that have episodes in the library, in order.
+  """
+  seasons: [Season!]!
+
+  """
+  Episodes of this show; filters apply within it.
+  """
+  episodes(
+    limit: Int! = 50
+    offset: Int! = 0
+    filter: EpisodeFilter
+    orderBy: EpisodeOrder
+  ): EpisodePage
+}
+
+"""
+One season of a show, counting the episodes in the library.
+"""
+type Season {
+  """
+  Identifier of the season. Treat it as opaque.
+  """
+  id: ID!
+
+  """
+  The season number; absent for episodes without one.
+  """
+  number: Int
+
+  """
+  Number of the season's episodes in the library.
+  """
+  episodeCount: Int!
+
+  """
+  Number of those episodes that have never been played.
+  """
+  unplayedEpisodeCount: Int!
+
+  """
+  Episodes in this season; filters apply within it.
+  """
+  episodes(
+    limit: Int! = 50
+    offset: Int! = 0
+    filter: EpisodeFilter
+    orderBy: EpisodeOrder
+  ): EpisodePage
+}
+
+input EpisodeFilter {
+  """
+  Case-insensitive substring of the title, the show title, or the short description.
+  """
+  query: String
+
+  """
+  Match any of these play statuses; [] matches nothing.
+  """
+  playStatuses: [PlayStatus!]
+
+  """
+  Match any of these genres, ignoring case; [] matches nothing.
+  """
+  genres: [String!]
+
+  """
+  Match high-definition or standard-definition videos.
+  """
+  hd: Boolean
+
+  """
+  Match videos whose media is, or is not, a file on this Mac.
+  """
+  downloaded: Boolean
+
+  """
+  Released at or after this instant: an RFC 3339 timestamp, or YYYY-MM-DD for that day's midnight in the host zone.
+  """
+  releasedFrom: String
+
+  """
+  Released before this instant; same forms as releasedFrom.
+  """
+  releasedBefore: String
+
+  """
+  Added to the library at or after this instant; same forms as releasedFrom.
+  """
+  addedFrom: String
+
+  """
+  Added to the library before this instant; same forms as releasedFrom.
+  """
+  addedBefore: String
+
+  """
+  Last played at or after this instant; same forms as releasedFrom. Never-played videos do not match.
+  """
+  playedFrom: String
+
+  """
+  Last played before this instant; same forms as releasedFrom. Never-played videos do not match.
+  """
+  playedBefore: String
+
+  """
+  Match episodes of any of these shows; [] matches nothing.
+  """
+  showIds: [ID!]
+
+  """
+  Match episodes in any of these seasons; 0 matches episodes without a season number.
+  """
+  seasonNumbers: [Int!]
+}
+
+input EpisodeOrder {
+  """
+  The value to sort by. Missing values sort last; ties use title, then ID.
+  """
+  field: EpisodeSortField!
+
+  """
+  Direction of the ordering.
+  """
+  direction: SortDirection = ASC
+}
+
+enum EpisodeSortField {
+  """
+  Show title, then season, then episode number.
+  """
+  EPISODE_ORDER
+
+  """
+  The sort title, ignoring case.
+  """
+  TITLE
+
+  """
+  When the video was released.
+  """
+  RELEASE_DATE
+
+  """
+  When it was added to the library; for a show, its newest episode.
+  """
+  ADDED_DATE
+
+  """
+  When it was last played; for a show, any of its episodes.
+  """
+  LAST_PLAYED_DATE
+
+  """
+  Running time.
+  """
+  DURATION
+
+  """
+  Number of times played through.
+  """
+  PLAY_COUNT
+}
+
+enum SortDirection {
+  """
+  Smallest or earliest first.
+  """
+  ASC
+
+  """
+  Largest or latest first.
+  """
+  DESC
+}
+
+type EpisodePage {
+  """
+  Episodes in this page.
+  """
+  items: [Episode!]!
+
+  """
+  Number of matching episodes before pagination.
+  """
+  totalCount: Int!
+
+  """
+  Position and availability of neighboring pages.
+  """
+  pageInfo: PageInfo!
+}
+
+type PageInfo {
+  """
+  Requested zero-based offset.
+  """
+  offset: Int!
+
+  """
+  Requested maximum page size.
+  """
+  limit: Int!
+
+  """
+  Whether results exist after this page.
+  """
+  hasNextPage: Boolean!
+
+  """
+  Whether matching results exist before the requested offset.
+  """
+  hasPreviousPage: Boolean!
+}
+
+type Query {
+  """
+  Movies and home videos in the TV library.
+  """
+  movies(
+    limit: Int! = 50
+    offset: Int! = 0
+    filter: MovieFilter
+    orderBy: MovieOrder
+  ): MoviePage
+
+  """
+  Find a movie by its ID; null when missing.
+  """
+  movie(id: ID!): Movie
+
+  """
+  TV shows that have episodes in the TV library.
+  """
+  shows(
+    limit: Int! = 50
+    offset: Int! = 0
+    filter: ShowFilter
+    orderBy: ShowOrder
+  ): ShowPage
+
+  """
+  Find a show by its ID; null when missing.
+  """
+  show(id: ID!): Show
+
+  """
+  TV episodes in the TV library, in show, season, and episode order unless ordered otherwise.
+  """
+  episodes(
+    limit: Int! = 50
+    offset: Int! = 0
+    filter: EpisodeFilter
+    orderBy: EpisodeOrder
+  ): EpisodePage
+
+  """
+  Find an episode by its ID; null when missing.
+  """
+  episode(id: ID!): Episode
+
+  """
+  Counts and running time for the whole library.
+  """
+  summary: LibrarySummary
+
+  """
+  What TV is playing. When TV is not running this answers STOPPED without launching it.
+  """
+  nowPlaying: NowPlaying
+}
+
+input MovieFilter {
+  """
+  Case-insensitive substring of the title, the show title, or the short description.
+  """
+  query: String
+
+  """
+  Match any of these play statuses; [] matches nothing.
+  """
+  playStatuses: [PlayStatus!]
+
+  """
+  Match any of these genres, ignoring case; [] matches nothing.
+  """
+  genres: [String!]
+
+  """
+  Match high-definition or standard-definition videos.
+  """
+  hd: Boolean
+
+  """
+  Match videos whose media is, or is not, a file on this Mac.
+  """
+  downloaded: Boolean
+
+  """
+  Released at or after this instant: an RFC 3339 timestamp, or YYYY-MM-DD for that day's midnight in the host zone.
+  """
+  releasedFrom: String
+
+  """
+  Released before this instant; same forms as releasedFrom.
+  """
+  releasedBefore: String
+
+  """
+  Added to the library at or after this instant; same forms as releasedFrom.
+  """
+  addedFrom: String
+
+  """
+  Added to the library before this instant; same forms as releasedFrom.
+  """
+  addedBefore: String
+
+  """
+  Last played at or after this instant; same forms as releasedFrom. Never-played videos do not match.
+  """
+  playedFrom: String
+
+  """
+  Last played before this instant; same forms as releasedFrom. Never-played videos do not match.
+  """
+  playedBefore: String
+
+  """
+  Match any of these kinds; [] matches nothing.
+  """
+  kinds: [MovieKind!]
+}
+
+input MovieOrder {
+  """
+  The value to sort by. Missing values sort last; ties use title, then ID.
+  """
+  field: MovieSortField!
+
+  """
+  Direction of the ordering.
+  """
+  direction: SortDirection = ASC
+}
+
+enum MovieSortField {
+  """
+  The sort title, ignoring case.
+  """
+  TITLE
+
+  """
+  When the video was released.
+  """
+  RELEASE_DATE
+
+  """
+  When it was added to the library; for a show, its newest episode.
+  """
+  ADDED_DATE
+
+  """
+  When it was last played; for a show, any of its episodes.
+  """
+  LAST_PLAYED_DATE
+
+  """
+  Running time.
+  """
+  DURATION
+
+  """
+  Number of times played through.
+  """
+  PLAY_COUNT
+}
+
+type MoviePage {
+  """
+  Movies in this page.
+  """
+  items: [Movie!]!
+
+  """
+  Number of matching movies before pagination.
+  """
+  totalCount: Int!
+
+  """
+  Position and availability of neighboring pages.
+  """
+  pageInfo: PageInfo!
+}
+
+input ShowFilter {
+  """
+  Case-insensitive substring of the show's title.
+  """
+  query: String
+
+  """
+  Match shows in any of these genres, ignoring case; [] matches nothing.
+  """
+  genres: [String!]
+
+  """
+  Match shows that do, or do not, have a never-played episode.
+  """
+  hasUnplayedEpisodes: Boolean
+}
+
+input ShowOrder {
+  """
+  The value to sort by. Missing values sort last; ties use title, then ID.
+  """
+  field: ShowSortField!
+
+  """
+  Direction of the ordering.
+  """
+  direction: SortDirection = ASC
+}
+
+enum ShowSortField {
+  """
+  The sort title, ignoring case.
+  """
+  TITLE
+
+  """
+  When it was added to the library; for a show, its newest episode.
+  """
+  ADDED_DATE
+
+  """
+  When it was last played; for a show, any of its episodes.
+  """
+  LAST_PLAYED_DATE
+
+  """
+  Number of episodes in the library.
+  """
+  EPISODE_COUNT
+
+  """
+  Number of never-played episodes.
+  """
+  UNPLAYED_EPISODE_COUNT
+}
+
+type ShowPage {
+  """
+  Shows in this page.
+  """
+  items: [Show!]!
+
+  """
+  Number of matching shows before pagination.
+  """
+  totalCount: Int!
+
+  """
+  Position and availability of neighboring pages.
+  """
+  pageInfo: PageInfo!
+}
+
+type LibrarySummary {
+  """
+  Counts for movies and home videos.
+  """
+  movies: KindSummary!
+
+  """
+  Counts for TV episodes.
+  """
+  episodes: KindSummary!
+
+  """
+  Number of TV shows with at least one episode in the library.
+  """
+  shows: Int!
+}
+
+"""
+Counts for one kind of video across the library.
+"""
+type KindSummary {
+  """
+  Number of videos.
+  """
+  total: Int!
+
+  """
+  Number never played.
+  """
+  unplayed: Int!
+
+  """
+  Number started but not played through.
+  """
+  partiallyPlayed: Int!
+
+  """
+  Number played through.
+  """
+  played: Int!
+
+  """
+  Total running time in seconds.
+  """
+  durationSeconds: Float!
+
+  """
+  Total running time of the never-played videos, in seconds.
+  """
+  unplayedDurationSeconds: Float!
+}
+
+type NowPlaying {
+  """
+  Whether TV is running.
+  """
+  appRunning: Boolean!
+
+  """
+  The player's state.
+  """
+  state: PlayerState!
+
+  """
+  Seconds into the current video; absent when nothing is loaded.
+  """
+  position: Float
+
+  """
+  The library video being played; absent when stopped or when TV is playing something outside the library.
+  """
+  video: Video
+}
+
+enum PlayerState {
+  STOPPED
+  PLAYING
+  PAUSED
+  FAST_FORWARDING
+  REWINDING
+}
+
+type Mutation {
+  """
+  Change a video's watch state through TV, launching TV when it is not running. Only the fields in patch change. Marking a video unwatched cannot be undone on a cloud item, because TV will not accept its play count back. An error with code WRITE_APPLIED means TV accepted the change but did not keep every value; refetch before retrying.
+  """
+  updateMovie(
+    id: ID!
+
+    """
+    Fields to change; at least one, and none may be null.
+    """
+    patch: WatchStatePatch!
+  ): Movie
+
+  """
+  Change a video's watch state through TV, launching TV when it is not running. Only the fields in patch change. Marking a video unwatched cannot be undone on a cloud item, because TV will not accept its play count back. An error with code WRITE_APPLIED means TV accepted the change but did not keep every value; refetch before retrying.
+  """
+  updateEpisode(
+    id: ID!
+
+    """
+    Fields to change; at least one, and none may be null.
+    """
+    patch: WatchStatePatch!
+  ): Episode
+}
+
+input WatchStatePatch {
+  """
+  true marks the video unwatched, which also resets its play count to 0 and clears its resume position. false removes the unwatched mark without adding a play, so a never-played video becomes PARTIALLY_PLAYED. Applied after the other fields.
+  """
+  unplayed: Boolean
+
+  """
+  Number of times the video has been played through. TV refuses this for items in the cloud library, with UNSUPPORTED_OPERATION and nothing changed.
+  """
+  playCount: Int
+
+  """
+  Rating from 0 through 100, 20 per star; 0 removes the rating.
+  """
+  rating: Int
+
+  """
+  Seconds into the video where playback should resume; 0 starts from the beginning.
+  """
+  resumePosition: Float
+}
